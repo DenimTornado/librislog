@@ -14,7 +14,7 @@
 	import { api } from '#lib/api.js';
 	import { toasts } from '#lib/toasts.js';
 	import { formatLanguageCode } from '#lib/utils/language.js';
-	import { formatAuthors } from '#lib/utils/authors.js';
+	import { bookSearchHref } from '#lib/utils/bookNavigation.js';
 	import AdaptiveDateInput from './AdaptiveDateInput.svelte';
 	import StarRating from './StarRating.svelte';
 	import { Line } from 'svelte-chartjs';
@@ -586,7 +586,13 @@
 
 		<div class="px-4 pb-4 flex-1 min-h-0 overflow-y-auto flex flex-col gap-4">
 			<div class="flex items-start justify-between gap-2">
-				<div class="text-sm text-base-content/70 min-w-0 break-words">{formatAuthors(book.authors, book.author ?? '-')}</div>
+				<div class="text-sm text-base-content/70 min-w-0 break-words">
+					{#each (book.authors?.length ? book.authors : book.author ? [book.author] : []) as author, index}
+						{#if index > 0}; {/if}<a class="link link-hover text-primary" href={bookSearchHref('author', author)} onclick={() => (open = false)}>{author}</a>
+					{:else}
+						-
+					{/each}
+				</div>
 				<div class="flex items-center gap-2 shrink-0">
 					{#if (book.read_count ?? 0) >= 2}
 						<span
@@ -663,7 +669,7 @@
 					{#if splitTags(book.tags).length > 0}
 						<div class="flex flex-wrap gap-1">
 							{#each splitTags(book.tags) as tag (tag)}
-								<span class="badge badge-outline badge-primary h-auto py-1 px-2 max-w-full whitespace-normal break-all leading-tight">{tag}</span>
+								<a class="badge badge-outline badge-primary h-auto py-1 px-2 max-w-full whitespace-normal break-all leading-tight hover:bg-primary hover:text-primary-content" href={bookSearchHref('tag', tag)} onclick={() => (open = false)}>{tag}</a>
 							{/each}
 						</div>
 					{:else}
