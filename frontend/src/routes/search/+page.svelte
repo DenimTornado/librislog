@@ -43,6 +43,15 @@
 		searchInput?.focus();
 	});
 
+	// SvelteKit reuses this page when following another author/tag link.
+	// Sync the input with URL navigation, including browser back/forward.
+	$effect(() => {
+		const q = page.url.searchParams.get('q') ?? '';
+		searchQuery = q;
+		detailOpen = false;
+		drawerOpen = false;
+	});
+
 	async function performSearch(query: string, replace = false) {
 		if (!query.trim()) {
 			books = [];
