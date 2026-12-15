@@ -555,7 +555,7 @@
 </script>
 
 {#if open && book}
-	<div class="fixed inset-0 bg-black/40 z-40"></div>
+	<button type="button" class="fixed inset-0 bg-black/40 z-40 cursor-default" tabindex="-1" aria-label={$_('common.close')} aria-hidden="true" onclick={() => (open = false)}></button>
 
 	<div role="dialog" aria-label={book.title} class="fixed top-0 right-0 h-full w-full max-w-md bg-base-100 shadow-xl z-50 flex flex-col overflow-hidden">
 		<div class="flex items-center justify-between p-4 border-b border-base-200 shrink-0">
