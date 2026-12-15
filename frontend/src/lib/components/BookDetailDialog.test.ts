@@ -237,13 +237,19 @@ describe('BookDetailDialog', () => {
 		expect(screen.queryByText('Test Book')).not.toBeInTheDocument();
 	});
 
-	it('does not close when backdrop is clicked', async () => {
+	it('closes when backdrop is clicked', async () => {
 		render(BookDetailDialog, { props: { book: mockBook, open: true } });
 		const dialog = screen.getByRole('dialog');
 		const backdrop = dialog.previousElementSibling;
 		expect(backdrop).toBeTruthy();
 		await fireEvent.click(backdrop as Element);
-		expect(screen.getByText('Test Book')).toBeInTheDocument();
+		expect(screen.queryByText('Test Book')).not.toBeInTheDocument();
+	});
+
+	it('stays open when clicking inside book details', async () => {
+		render(BookDetailDialog, { props: { book: mockBook, open: true } });
+		await fireEvent.click(screen.getByText('Test Book'));
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
 	});
 
 	it('closes nested progress log on Escape before closing the dialog', async () => {
