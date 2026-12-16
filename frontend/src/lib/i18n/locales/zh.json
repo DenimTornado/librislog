@@ -121,7 +121,8 @@
     "error": "无法加载作者。",
     "retry": "重试",
     "empty": "未找到作者。",
-    "bookCount": "{count} 本书"
+    "bookCountOne": "{count} 本书",
+    "bookCountOther": "{count} 本书"
   },
   "status": {
     "want_to_read": "想读",

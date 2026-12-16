@@ -76,7 +76,7 @@
 					<a href={bookSearchHref('author', author.name)}
 						class="flex items-center gap-3 p-3 bg-base-100 rounded-xl shadow-sm hover:shadow-md hover:text-primary transition-shadow">
 						<span class="font-medium min-w-0 flex-1 break-words">{author.name}</span>
-						<span class="text-xs text-base-content/60 whitespace-nowrap">{$_('authorsDirectory.bookCount', { values: { count: author.count } })}</span>
+						<span class="text-xs text-base-content/60 whitespace-nowrap">{$_(author.count === 1 ? 'authorsDirectory.bookCountOne' : 'authorsDirectory.bookCountOther', { values: { count: formatter.format(author.count) } })}</span>
 						<ChevronRight class="w-4 h-4 shrink-0 text-base-content/40" />
 					</a>
 				</li>

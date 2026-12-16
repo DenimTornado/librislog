@@ -121,7 +121,8 @@
     "error": "Impossible de charger les auteurs.",
     "retry": "Réessayer",
     "empty": "Aucun auteur trouvé.",
-    "bookCount": "{count, plural, one {# livre} other {# livres}}"
+    "bookCountOne": "{count} livre",
+    "bookCountOther": "{count} livres"
   },
   "status": {
     "want_to_read": "À lire",

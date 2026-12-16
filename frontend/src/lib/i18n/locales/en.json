@@ -121,7 +121,8 @@
     "error": "Could not load authors.",
     "retry": "Retry",
     "empty": "No authors found.",
-    "bookCount": "{count, plural, one {# book} other {# books}}"
+    "bookCountOne": "{count} book",
+    "bookCountOther": "{count} books"
   },
   "status": {
     "want_to_read": "Want to Read",

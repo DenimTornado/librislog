@@ -121,7 +121,8 @@
     "error": "No se pudieron cargar los autores.",
     "retry": "Reintentar",
     "empty": "No se encontraron autores.",
-    "bookCount": "{count, plural, one {# libro} other {# libros}}"
+    "bookCountOne": "{count} libro",
+    "bookCountOther": "{count} libros"
   },
   "status": {
     "want_to_read": "Quiero leer",
