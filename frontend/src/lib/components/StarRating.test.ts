@@ -33,11 +33,25 @@ describe('StarRating', () => {
 		const onChange = vi.fn();
 		render(StarRating, { props: { value: 2, readonly: true, onChange } });
 
-		const stars = screen.getAllByRole('radio');
-		await fireEvent.click(stars[4]);
+		const rating = screen.getByRole('img', { name: 'Rating: 2/5' });
+		await fireEvent.click(rating);
 
 		expect(onChange).not.toHaveBeenCalled();
-		expect(stars[4]).not.toBeChecked();
+		expect(screen.queryAllByRole('radio')).toHaveLength(0);
+		expect(rating.querySelectorAll('svg[fill="currentColor"]')).toHaveLength(2);
+		expect(rating.querySelectorAll('svg[fill="none"]')).toHaveLength(3);
+	});
+
+	it('renders independent readonly ratings for several books', () => {
+		render(StarRating, { props: { value: 4, readonly: true } });
+		render(StarRating, { props: { value: 1, readonly: true } });
+		render(StarRating, { props: { value: null, readonly: true } });
+
+		for (const value of [4, 1, 0]) {
+			const rating = screen.getByRole('img', { name: `Rating: ${value}/5` });
+			expect(rating.querySelectorAll('svg[fill="currentColor"]')).toHaveLength(value);
+			expect(rating.querySelectorAll('svg')).toHaveLength(5);
+		}
 	});
 
 	it('has accessible aria-labels for each star', () => {
@@ -59,6 +73,9 @@ describe('StarRating', () => {
 			const radios = container.querySelectorAll<HTMLInputElement>('input[type="radio"]');
 			expect(radios[0].name).toMatch(/^rating-\d+$/);
 			expect(radios[0].name).toBe(radios[1].name);
+			const second = render(StarRating, { props: { value: 3 } });
+			const secondRadio = second.container.querySelector<HTMLInputElement>('input[type="radio"]');
+			expect(secondRadio?.name).not.toBe(radios[0].name);
 		} finally {
 			Object.defineProperty(globalThis, 'crypto', {
 				value: originalCrypto,

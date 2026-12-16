@@ -62,7 +62,7 @@
 		{/if}
 	</div>
 
-	<div class="hidden sm:block shrink-0">
+	<div class="shrink-0">
 		<StarRating value={book.rating} readonly />
 	</div>
 

@@ -103,6 +103,7 @@ function createMockStats(overrides?: Partial<LibraryStats>): LibraryStats {
 describe('LibraryPage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		localStorage.clear();
 		mockPage.setUrl('http://localhost:5173/library');
 		mockBooksStats.mockResolvedValue(createMockStats());
 		mockBooksList.mockResolvedValue({ total: 0, books: [] });
@@ -111,6 +112,7 @@ describe('LibraryPage', () => {
 
 	afterEach(() => {
 		cleanup();
+		localStorage.clear();
 	});
 
 	it('renders all five tabs including All Books with total count', async () => {
@@ -179,12 +181,47 @@ describe('LibraryPage', () => {
 	});
 
 	it('shows smart sort on a status tab', async () => {
-		render(LibraryPage);
-
 		const { container } = render(LibraryPage);
 		await waitFor(() => {
 			expect(mockBooksList).toHaveBeenCalled();
 		});
 		expect(container.querySelector('input[name="smart-sort"]')).not.toBeNull();
+	});
+	it('persists smart sort, sort field and order across remounts', async () => {
+		const { container, unmount } = render(LibraryPage);
+		const toggle = container.querySelector<HTMLInputElement>('input[name="smart-sort"]')!;
+		const field = container.querySelector<HTMLSelectElement>('select[name="sort-field"]')!;
+		const order = container.querySelector<HTMLSelectElement>('select[name="sort-order"]')!;
+		expect(toggle.checked).toBe(true);
+		await fireEvent.click(toggle);
+		await fireEvent.change(field, { target: { value: 'rating' } });
+		await fireEvent.change(order, { target: { value: 'asc' } });
+		await waitFor(() => {
+			expect(mockBooksList).toHaveBeenLastCalledWith(expect.objectContaining({
+				smart_sort: false, sort: 'rating', order: 'asc'
+			}));
+		});
+		unmount();
+		mockBooksList.mockClear();
+
+		const reloaded = render(LibraryPage).container;
+		expect(reloaded.querySelector('input[name="smart-sort"]')).not.toBeChecked();
+		expect(reloaded.querySelector('select[name="sort-field"]')).toHaveValue('rating');
+		expect(reloaded.querySelector('select[name="sort-order"]')).toHaveValue('asc');
+		await waitFor(() => {
+			expect(mockBooksList).toHaveBeenCalledWith(expect.objectContaining({
+				smart_sort: false, sort: 'rating', order: 'asc'
+			}));
+		});
+	});
+
+	it('uses defaults when stored sort settings are invalid', async () => {
+		localStorage.setItem('librarySortPreferences', '{"smartSort":"false","sort":"invalid","order":"invalid"}');
+		render(LibraryPage);
+		await waitFor(() => {
+			expect(mockBooksList).toHaveBeenCalledWith(expect.objectContaining({
+				smart_sort: true, sort: 'date_added', order: 'desc'
+			}));
+		});
 	});
 });

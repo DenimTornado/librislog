@@ -71,9 +71,38 @@
 	let searchQuery = $state('');
 	let acquisitionFilter = $state<AcquisitionStatus | ''>('');
 	let mediumFilter = $state<Medium | ''>('');
-	let smartSort = $state(true);
-	let sort = $state<SortField>('date_added');
-	let order = $state<SortOrder>('desc');
+	const SORT_PREFERENCES_KEY = 'librarySortPreferences';
+	const SORT_FIELDS: SortField[] = ['date_added', 'title', 'date_started', 'date_finished', 'rating'];
+
+	function readSortPreferences(): { smartSort: boolean; sort: SortField; order: SortOrder } {
+		const defaults = { smartSort: true, sort: 'date_added' as SortField, order: 'desc' as SortOrder };
+		if (typeof window === 'undefined') return defaults;
+		try {
+			const saved = JSON.parse(localStorage.getItem(SORT_PREFERENCES_KEY) ?? 'null');
+			if (!saved) return defaults;
+			return {
+				smartSort: typeof saved.smartSort === 'boolean' ? saved.smartSort : defaults.smartSort,
+				sort: SORT_FIELDS.includes(saved.sort) ? saved.sort : defaults.sort,
+				order: saved.order === 'asc' || saved.order === 'desc' ? saved.order : defaults.order
+			};
+		} catch {
+			return defaults;
+		}
+	}
+
+	const initialSortPreferences = readSortPreferences();
+	let smartSort = $state(initialSortPreferences.smartSort);
+	let sort = $state<SortField>(initialSortPreferences.sort);
+	let order = $state<SortOrder>(initialSortPreferences.order);
+
+	$effect(() => {
+		const preferences = JSON.stringify({ smartSort, sort, order });
+		try {
+			localStorage.setItem(SORT_PREFERENCES_KEY, preferences);
+		} catch {
+			// Sorting still works if browser storage is unavailable.
+		}
+	});
 	let loadMoreAnchor = $state<HTMLDivElement | null>(null);
 	let requestVersion = 0;
 	let observer: IntersectionObserver | null = null;

@@ -85,6 +85,14 @@ describe('BookCard', () => {
 		expect(screen.getByText('Jane Tester')).toBeInTheDocument();
 	});
 
+	it('shows a readonly rating inside the clickable card', () => {
+		render(BookCard, { props: { book: mockBook({ rating: 4 }), onClick: vi.fn() } });
+		const rating = screen.getByRole('img', { name: 'Rating: 4/5' });
+		expect(rating.closest('button')).not.toBeNull();
+		expect(rating.querySelectorAll('svg[fill="currentColor"]')).toHaveLength(4);
+		expect(rating.closest('button')?.querySelector('input[type="radio"]')).toBeNull();
+	});
+
 	it('shows cover image when cover_url is present', () => {
 		render(BookCard, { props: { book: mockBook(), onClick: vi.fn() } });
 
