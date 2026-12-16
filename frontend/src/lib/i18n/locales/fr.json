@@ -124,6 +124,13 @@
     "bookCountOne": "{count} livre",
     "bookCountOther": "{count} livres"
   },
+  "tagsDirectory": {
+    "title": "Étiquettes",
+    "search": "Rechercher des étiquettes...",
+    "sort": "Trier les étiquettes",
+    "error": "Impossible de charger les étiquettes.",
+    "empty": "Aucune étiquette trouvée."
+  },
   "status": {
     "want_to_read": "À lire",
     "currently_reading": "En cours",

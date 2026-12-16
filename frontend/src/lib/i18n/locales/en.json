@@ -124,6 +124,13 @@
     "bookCountOne": "{count} book",
     "bookCountOther": "{count} books"
   },
+  "tagsDirectory": {
+    "title": "Tags",
+    "search": "Search tags...",
+    "sort": "Sort tags",
+    "error": "Could not load tags.",
+    "empty": "No tags found."
+  },
   "status": {
     "want_to_read": "Want to Read",
     "currently_reading": "Currently Reading",

@@ -15,7 +15,8 @@
 	import SearchBar from '#lib/components/SearchBar.svelte';
 	import SearchHelp from '#lib/components/SearchHelp.svelte';
 	import AuthorDirectory from '#lib/components/AuthorDirectory.svelte';
-	import { BookOpen as BookOpenIcon, Book as BookIcon, Check, Library, Users, X } from '@lucide/svelte';
+	import LibraryDirectory from '#lib/components/LibraryDirectory.svelte';
+	import { BookOpen as BookOpenIcon, Book as BookIcon, Check, Library, Users, Tags, X } from '@lucide/svelte';
 
 	type Tab = { 
 		status: ReadingStatus | 'all';
@@ -41,6 +42,8 @@
 
 	const PAGE_SIZE = 40;
 	let showAuthors = $derived(page.url.searchParams.get('view') === 'authors');
+	let showTags = $derived(page.url.searchParams.get('view') === 'tags');
+	let showDirectory = $derived(showAuthors || showTags);
 	let activeStatus = $derived<ReadingStatus | 'all'>(
 		TABS.find((tab) => tab.status === page.url.searchParams.get('status'))?.status ?? 'all'
 	);
@@ -147,7 +150,7 @@
 	let addBookOpen = $state(false);
 
 	function changeTab(status: ReadingStatus | 'all') {
-		if (!showAuthors && status === activeStatus) return;
+		if (!showDirectory && status === activeStatus) return;
 		void goto(`/library?status=${status}`);
 	}
 
@@ -220,7 +223,7 @@
 	}
 
 	async function loadMoreBooks() {
-		if (showAuthors || loadingMore || loading || !hasMore) return;
+		if (showDirectory || loadingMore || loading || !hasMore) return;
 		const version = requestVersion;
 		loadingMore = true;
 		try {
@@ -255,7 +258,7 @@
 	}
 
 	$effect(() => {
-		if (showAuthors) {
+		if (showDirectory) {
 			requestVersion++;
 			loading = false;
 			loadingMore = false;
@@ -272,7 +275,7 @@
 	});
 
 	$effect(() => {
-		if (showAuthors) return;
+		if (showDirectory) return;
 		const bookId = requestedBookId;
 		if (!bookId) return;
 		const match = books.find((b) => b.id === bookId);
@@ -361,8 +364,8 @@
 			<button
 				type="button"
 				role="tab"
-				aria-selected={!showAuthors && activeStatus === tab.status}
-				class="tab whitespace-nowrap {!showAuthors && activeStatus === tab.status ? 'tab-active' : ''}"
+				aria-selected={!showDirectory && activeStatus === tab.status}
+				class="tab whitespace-nowrap {!showDirectory && activeStatus === tab.status ? 'tab-active' : ''}"
 				onclick={() => changeTab(tab.status)}
 			>
 				<tab.Icon class="w-4 h-4 mr-1" />
@@ -375,9 +378,17 @@
 			<Users class="w-4 h-4 mr-1" />
 			{$_('authorsDirectory.title')}
 		</button>
+		<button type="button" role="tab" aria-selected={showTags}
+			class="tab whitespace-nowrap {showTags ? 'tab-active' : ''}"
+			onclick={() => { if (!showTags) void goto('/library?view=tags'); }}>
+			<Tags class="w-4 h-4 mr-1" />
+			{$_('tagsDirectory.title')}
+		</button>
 	</div>
 	{#if showAuthors}
 		<AuthorDirectory />
+	{:else if showTags}
+		<LibraryDirectory kind="tag" />
 	{:else}
 	{#if activeStatus === 'want_to_read'}
 		<label class="flex items-center gap-2 text-sm">

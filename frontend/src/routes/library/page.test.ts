@@ -36,9 +36,11 @@ vi.mock('$app/navigation', () => ({
 
 const mockBooksList = vi.fn();
 const mockBooksStats = vi.fn();
+const mockTagsList = vi.fn();
 const mockProgressLatest = vi.fn();
 vi.mock('#lib/api.js', () => ({
 	api: {
+		tags: { list: (...args: unknown[]) => mockTagsList(...args) },
 		books: {
 			list: (...args: unknown[]) => mockBooksList(...args),
 			stats: (...args: unknown[]) => mockBooksStats(...args),
@@ -106,6 +108,7 @@ describe('LibraryPage', () => {
 		localStorage.clear();
 		mockPage.setUrl('http://localhost:5173/library');
 		mockBooksStats.mockResolvedValue(createMockStats());
+		mockTagsList.mockResolvedValue({ tags: [], total: 0 });
 		mockBooksList.mockResolvedValue({ total: 0, books: [] });
 		mockProgressLatest.mockResolvedValue([]);
 	});
@@ -239,6 +242,24 @@ describe('LibraryPage', () => {
 		render(LibraryPage);
 		await fireEvent.click(screen.getByRole('tab', { name: 'Authors' }));
 		expect(mockGoto).toHaveBeenCalledWith('/library?view=authors');
+	});
+
+	it('opens Tags and can return to All Books', async () => {
+		mockPage.setUrl('http://localhost:5173/library?view=tags');
+		render(LibraryPage);
+		expect(screen.getByRole('tab', { name: 'Tags' })).toHaveAttribute('aria-selected', 'true');
+		expect(screen.getByRole('tab', { name: /All Books/ })).toHaveAttribute('aria-selected', 'false');
+		expect(screen.getByRole('heading', { name: /Tags/ })).toBeInTheDocument();
+		await waitFor(() => expect(mockTagsList).toHaveBeenCalled());
+		expect(mockBooksList).not.toHaveBeenCalled();
+		await fireEvent.click(screen.getByRole('tab', { name: /All Books/ }));
+		expect(mockGoto).toHaveBeenCalledWith('/library?status=all');
+	});
+
+	it('navigates to Tags from the default catalog', async () => {
+		render(LibraryPage);
+		await fireEvent.click(screen.getByRole('tab', { name: 'Tags' }));
+		expect(mockGoto).toHaveBeenCalledWith('/library?view=tags');
 	});
 
 	it('uses defaults when stored sort settings are invalid', async () => {
