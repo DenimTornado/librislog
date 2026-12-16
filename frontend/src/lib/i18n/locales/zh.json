@@ -112,6 +112,17 @@
     "goalOf": "共 {target}",
     "goalProgress": "{current} / {target}"
   },
+  "authorsDirectory": {
+    "title": "作者",
+    "search": "搜索作者...",
+    "sort": "作者排序",
+    "byName": "名称 A–Z",
+    "byCount": "图书数量",
+    "error": "无法加载作者。",
+    "retry": "重试",
+    "empty": "未找到作者。",
+    "bookCount": "{count} 本书"
+  },
   "status": {
     "want_to_read": "想读",
     "currently_reading": "在读",

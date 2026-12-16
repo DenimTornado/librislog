@@ -14,7 +14,8 @@
 	import AddBookModal from '#lib/components/AddBookModal.svelte';
 	import SearchBar from '#lib/components/SearchBar.svelte';
 	import SearchHelp from '#lib/components/SearchHelp.svelte';
-	import { BookOpen as BookOpenIcon, Book as BookIcon, Check, Library, X } from '@lucide/svelte';
+	import AuthorDirectory from '#lib/components/AuthorDirectory.svelte';
+	import { BookOpen as BookOpenIcon, Book as BookIcon, Check, Library, Users, X } from '@lucide/svelte';
 
 	type Tab = { 
 		status: ReadingStatus | 'all';
@@ -23,11 +24,11 @@
 	};
 
 	const TABS: Tab[] = [
+		{ status: 'all', labelKey: 'status.all', Icon: Library },
 		{ status: 'want_to_read', labelKey: 'status.want_to_read', Icon: BookOpenIcon },
 		{ status: 'currently_reading', labelKey: 'status.currently_reading', Icon: BookIcon },
 		{ status: 'read', labelKey: 'status.read', Icon: Check },
-		{ status: 'did_not_finish', labelKey: 'status.did_not_finish', Icon: X },
-		{ status: 'all', labelKey: 'status.all', Icon: Library }
+		{ status: 'did_not_finish', labelKey: 'status.did_not_finish', Icon: X }
 	];
 
 	const STATUS_LABEL_KEYS: Record<string, string> = {
@@ -39,7 +40,10 @@
 	};
 
 	const PAGE_SIZE = 40;
-	let activeStatus = $derived<ReadingStatus | 'all'>(page.url.searchParams.get('status') as ReadingStatus | 'all' ?? 'want_to_read');
+	let showAuthors = $derived(page.url.searchParams.get('view') === 'authors');
+	let activeStatus = $derived<ReadingStatus | 'all'>(
+		TABS.find((tab) => tab.status === page.url.searchParams.get('status'))?.status ?? 'all'
+	);
 
 	let requestedBookId = $derived.by(() => {
 		const raw = page.url.searchParams.get('bookId');
@@ -143,7 +147,7 @@
 	let addBookOpen = $state(false);
 
 	function changeTab(status: ReadingStatus | 'all') {
-		if (status === activeStatus) return;
+		if (!showAuthors && status === activeStatus) return;
 		void goto(`/library?status=${status}`);
 	}
 
@@ -216,7 +220,7 @@
 	}
 
 	async function loadMoreBooks() {
-		if (loadingMore || loading || !hasMore) return;
+		if (showAuthors || loadingMore || loading || !hasMore) return;
 		const version = requestVersion;
 		loadingMore = true;
 		try {
@@ -251,6 +255,12 @@
 	}
 
 	$effect(() => {
+		if (showAuthors) {
+			requestVersion++;
+			loading = false;
+			loadingMore = false;
+			return;
+		}
 		void activeStatus;
 		void searchQuery;
 		void smartSort;
@@ -262,6 +272,7 @@
 	});
 
 	$effect(() => {
+		if (showAuthors) return;
 		const bookId = requestedBookId;
 		if (!bookId) return;
 		const match = books.find((b) => b.id === bookId);
@@ -350,15 +361,24 @@
 			<button
 				type="button"
 				role="tab"
-				aria-selected={activeStatus === tab.status}
-				class="tab whitespace-nowrap {activeStatus === tab.status ? 'tab-active' : ''}"
+				aria-selected={!showAuthors && activeStatus === tab.status}
+				class="tab whitespace-nowrap {!showAuthors && activeStatus === tab.status ? 'tab-active' : ''}"
 				onclick={() => changeTab(tab.status)}
 			>
 				<tab.Icon class="w-4 h-4 mr-1" />
 				{$_(tab.labelKey)} ({formatCount(getStatusCount(tab.status))})
 			</button>
 		{/each}
+		<button type="button" role="tab" aria-selected={showAuthors}
+			class="tab whitespace-nowrap {showAuthors ? 'tab-active' : ''}"
+			onclick={() => { if (!showAuthors) void goto('/library?view=authors'); }}>
+			<Users class="w-4 h-4 mr-1" />
+			{$_('authorsDirectory.title')}
+		</button>
 	</div>
+	{#if showAuthors}
+		<AuthorDirectory />
+	{:else}
 	{#if activeStatus === 'want_to_read'}
 		<label class="flex items-center gap-2 text-sm">
 			<span>{$_('book.acquisitionStatus')}</span>
@@ -533,6 +553,7 @@
 				<span class="loading loading-spinner loading-md"></span>
 			</div>
 		{/if}
+	{/if}
 	{/if}
 </div>
 

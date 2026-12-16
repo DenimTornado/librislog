@@ -125,6 +125,10 @@ describe('LibraryPage', () => {
 		expect(screen.getByRole('tab', { name: 'Read (3)' })).toBeInTheDocument();
 		expect(screen.getByRole('tab', { name: 'Did Not Finish (1)' })).toBeInTheDocument();
 		expect(screen.getByRole('tab', { name: 'All Books (12)' })).toBeInTheDocument();
+		expect(screen.getAllByRole('tab')[0]).toHaveTextContent('All Books');
+		expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
+		expect(screen.getByRole('tab', { name: 'Authors' })).toBeInTheDocument();
+		expect(mockBooksList.mock.calls[0][0].status).toBeUndefined();
 	});
 
 	it('fetches books without a status filter when status=all', async () => {
@@ -157,6 +161,7 @@ describe('LibraryPage', () => {
 	});
 
 	it('clicking the All Books tab navigates to status=all', async () => {
+		mockPage.setUrl('http://localhost:5173/library?status=want_to_read');
 		render(LibraryPage);
 
 		const allTab = await screen.findByRole('tab', { name: /All Books/ });
@@ -181,6 +186,7 @@ describe('LibraryPage', () => {
 	});
 
 	it('shows smart sort on a status tab', async () => {
+		mockPage.setUrl('http://localhost:5173/library?status=want_to_read');
 		const { container } = render(LibraryPage);
 		await waitFor(() => {
 			expect(mockBooksList).toHaveBeenCalled();
@@ -188,6 +194,7 @@ describe('LibraryPage', () => {
 		expect(container.querySelector('input[name="smart-sort"]')).not.toBeNull();
 	});
 	it('persists smart sort, sort field and order across remounts', async () => {
+		mockPage.setUrl('http://localhost:5173/library?status=want_to_read');
 		const { container, unmount } = render(LibraryPage);
 		const toggle = container.querySelector<HTMLInputElement>('input[name="smart-sort"]')!;
 		const field = container.querySelector<HTMLSelectElement>('select[name="sort-field"]')!;
@@ -217,6 +224,21 @@ describe('LibraryPage', () => {
 				smart_sort: false, sort: 'rating', order: 'asc'
 			}));
 		});
+	});
+
+	it('opens Authors via its URL and can return to All Books', async () => {
+		mockPage.setUrl('http://localhost:5173/library?view=authors');
+		render(LibraryPage);
+		expect(screen.getByRole('tab', { name: 'Authors' })).toHaveAttribute('aria-selected', 'true');
+		expect(screen.getByRole('heading', { name: /Authors/ })).toBeInTheDocument();
+		await fireEvent.click(screen.getByRole('tab', { name: /All Books/ }));
+		expect(mockGoto).toHaveBeenCalledWith('/library?status=all');
+	});
+
+	it('navigates to Authors from the default catalog', async () => {
+		render(LibraryPage);
+		await fireEvent.click(screen.getByRole('tab', { name: 'Authors' }));
+		expect(mockGoto).toHaveBeenCalledWith('/library?view=authors');
 	});
 
 	it('uses defaults when stored sort settings are invalid', async () => {

@@ -112,6 +112,17 @@
     "goalOf": "of {target}",
     "goalProgress": "{current} of {target}"
   },
+  "authorsDirectory": {
+    "title": "Authors",
+    "search": "Search authors...",
+    "sort": "Sort authors",
+    "byName": "Name A–Z",
+    "byCount": "Book count",
+    "error": "Could not load authors.",
+    "retry": "Retry",
+    "empty": "No authors found.",
+    "bookCount": "{count, plural, one {# book} other {# books}}"
+  },
   "status": {
     "want_to_read": "Want to Read",
     "currently_reading": "Currently Reading",

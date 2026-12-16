@@ -24,7 +24,7 @@ jobs:
         run: |
           npm ci
           npm run check
-          npm test -- src/lib/utils/bookNavigation.test.ts src/lib/components/BookDetailDialog.test.ts src/routes/search/page.test.ts src/lib/components/StarRating.test.ts src/lib/components/BookCard.test.ts src/routes/library/page.test.ts
+          npm test -- src/lib/utils/bookNavigation.test.ts src/lib/components/BookDetailDialog.test.ts src/routes/search/page.test.ts src/lib/components/StarRating.test.ts src/lib/components/BookCard.test.ts src/routes/library/page.test.ts src/lib/utils/authorDirectory.test.ts src/lib/components/AuthorDirectory.test.ts
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
