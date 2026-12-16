@@ -463,14 +463,14 @@
 					<input type="checkbox" class="toggle toggle-xs" name="smart-sort" bind:checked={smartSort} />
 				</label>
 			{/if}
-			<select class="select select-bordered select-xs pr-8 min-w-fit" name="sort-field" bind:value={sort} disabled={smartSort && activeStatus !== 'all'}>
+			<select class="select select-bordered select-xs pr-8 min-w-fit" name="sort-field" value={sort} onchange={(event) => sort = event.currentTarget.value as SortField} disabled={smartSort && activeStatus !== 'all'}>
 				<option value="date_added">{$_('common.dateAdded')}</option>
 				<option value="title">{$_('book.title')}</option>
 				<option value="date_started">{$_('book.dateStarted')}</option>
 				<option value="date_finished">{$_('book.dateFinished')}</option>
 				<option value="rating">{$_('common.rating')}</option>
 			</select>
-			<select class="select select-bordered select-xs pr-8 min-w-fit" name="sort-order" bind:value={order} disabled={smartSort && activeStatus !== 'all'}>
+			<select class="select select-bordered select-xs pr-8 min-w-fit" name="sort-order" value={order} onchange={(event) => order = event.currentTarget.value as SortOrder} disabled={smartSort && activeStatus !== 'all'}>
 				<option value="desc">{$_('common.desc')}</option>
 				<option value="asc">{$_('common.asc')}</option>
 			</select>

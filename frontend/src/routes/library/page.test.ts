@@ -198,11 +198,8 @@ describe('LibraryPage', () => {
 			expect(field).toBeEnabled();
 			expect(order).toBeEnabled();
 		});
-		// Happy DOM does not reliably update option.selected via fireEvent's target.value.
-		field.querySelector<HTMLOptionElement>('option[value="rating"]')!.selected = true;
-		await fireEvent.change(field);
-		order.querySelector<HTMLOptionElement>('option[value="asc"]')!.selected = true;
-		await fireEvent.change(order);
+		await fireEvent.change(field, { target: { value: 'rating' } });
+		await fireEvent.change(order, { target: { value: 'asc' } });
 		await waitFor(() => {
 			expect(mockBooksList).toHaveBeenLastCalledWith(expect.objectContaining({
 				smart_sort: false, sort: 'rating', order: 'asc'
